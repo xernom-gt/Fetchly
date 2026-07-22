@@ -1,0 +1,16 @@
+{
+  "name": "Fetchly Video Downloader",
+  "short_name": "Fetchly",
+  "description": "Clean minimalist video downloader for TikTok, Instagram, and YouTube",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAFAFA",
+  "theme_color": "#4A90D9",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

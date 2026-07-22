@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: fetchly-backend
+    env: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    region: singapore
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: CORS_ORIGINS
+        value: '["*"]'
+      - key: ENFORCE_SECURITY_HEADERS
+        value: "true"

@@ -1,0 +1,10 @@
+{
+  "framework": "sveltekit",
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/404.html"
+    }
+  ]
+}
