@@ -2,8 +2,9 @@
 
 // Determine base URL dynamically
 // Supports development default, environment variable fallback, and relative path for unified hosts
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 
+const rawBase = import.meta.env.VITE_API_BASE_URL || 
   (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '');
+const API_BASE = rawBase.replace(/\/+$/, '');
 
 /**
  * Sends a POST request to extract metadata and direct video URLs.

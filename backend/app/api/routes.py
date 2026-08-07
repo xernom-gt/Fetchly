@@ -115,6 +115,8 @@ async def download_proxy(
 
     # 2. Build yt-dlp subprocess command (forcing MP4 container format)
     cmd = ["yt-dlp", "-o", "-", "--quiet", "--no-warnings", "--merge-output-format", "mp4"]
+    if "youtube.com" in domain or "youtu.be" in domain:
+        cmd.extend(["--extractor-args", "youtube:player_client=android,web"])
     if format_id:
         cmd.extend(["-f", f"{format_id}+bestaudio/best"])
     cmd.append(url)

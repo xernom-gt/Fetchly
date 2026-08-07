@@ -15,12 +15,10 @@ class ExtractorService:
             "no_warnings": True,
             "skip_download": True,
             "noplaylist": True,
-            # Some platforms require specific user agents or referers
-            "http_headers": {
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36",
-                "Accept": "*/*",
-                "Accept-Language": "en-US,en;q=0.9",
-                "Referer": "https://www.google.com/",
+            "extractor_args": {
+                "youtube": {
+                    "player_client": ["android", "web"]
+                }
             }
         }
 
@@ -37,11 +35,24 @@ class ExtractorService:
         last_error = None
         info_dict = None
         
+        # Player client fallbacks for retries on YouTube
+        yt_client_fallbacks = [
+            ["android", "web"],
+            ["mweb", "android"],
+            ["web"]
+        ]
+        
         for attempt in range(max_retries):
             try:
+                # Differentiates player clients per attempt if platform is YouTube
+                opts = dict(self.ydl_opts)
+                if platform == "youtube":
+                    clients = yt_client_fallbacks[min(attempt, len(yt_client_fallbacks) - 1)]
+                    opts["extractor_args"] = {"youtube": {"player_client": clients}}
+
                 # Run the synchronous yt-dlp call in a thread pool
                 info_dict = await loop.run_in_executor(
-                    None, self._run_ytdl_extract, url
+                    None, self._run_ytdl_extract, url, opts
                 )
                 if info_dict:
                     break
@@ -58,6 +69,8 @@ class ExtractorService:
             # Format raw yt-dlp error messages into clean, user-friendly text
             if "Instagram" in raw_err and ("empty media response" in raw_err or "not granting access" in raw_err):
                 error_msg = "Video Instagram ini bersifat privat atau memerlukan login. Pastikan postingan publik."
+            elif "Sign in to confirm" in raw_err or "bot" in raw_err:
+                error_msg = "YouTube meminta konfirmasi login/bot protection. Silakan coba link video publik lainnya."
             elif "Private video" in raw_err or "Video unavailable" in raw_err:
                 error_msg = "Video ini bersifat privat atau tidak lagi tersedia."
             else:
@@ -87,9 +100,10 @@ class ExtractorService:
             formats=formats
         )
 
-    def _run_ytdl_extract(self, url: str) -> Dict[str, Any]:
+    def _run_ytdl_extract(self, url: str, opts: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Synchronous wrapper for yt-dlp info extraction."""
-        with yt_dlp.YoutubeDL(self.ydl_opts) as ydl:
+        use_opts = opts if opts is not None else self.ydl_opts
+        with yt_dlp.YoutubeDL(use_opts) as ydl:
             return ydl.extract_info(url, download=False)
 
     def _parse_formats(self, info_dict: Dict[str, Any], platform: str) -> List[VideoFormat]:
